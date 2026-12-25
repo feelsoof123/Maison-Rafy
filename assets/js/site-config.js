@@ -58,7 +58,7 @@ window.MAISON_RAFY_CONFIG = {
     whatsapp: "923111855512",
     whatsappDisplay: "03111855512",
     email: "feelsoof123@gmail.com",
-    github: ""
+    github: "https://github.com/feelsoof123"
   },
 
   // Future-Ready Work Gallery — drop real photos into assets/gallery/
@@ -69,30 +69,30 @@ window.MAISON_RAFY_CONFIG = {
     pageSize: 9,
     folder: "./assets/gallery/",
     items: [
-      // Doors
-      { src: "1.webp", title: "Sunburst Carved Main Entrance", category: "Doors", caption: "Radial carved solid wood double door with fluted frame & sidelights" },
-      { src: "2.webp", title: "Gold-Inlaid Carved Double Door", category: "Doors", caption: "Horizontal-slat timber entrance with sculpted floral brass relief panels" },
-      { src: "3.webp", title: "Fluted Solid Wood Entrance Door", category: "Doors", caption: "Vertical fluted double doors with long antique brass pulls & ring knocker" },
+      // Sectional Sofas (L-Shaped & Corner)
+      { src: "1.webp", title: "Taupe Channeled Sectional Sofa", category: "Sectional Sofas", caption: "Warm taupe L-shaped sofa with brass legs & matching round stool", pos: "center 92%" },
+      { src: "2.webp", title: "Emerald Teal Ribbed Sectional", category: "Sectional Sofas", caption: "Fluted teal corner sofa with tufted ottoman & dual side stools" },
+      { src: "3.webp", title: "Deep Green Velvet Sectional", category: "Sectional Sofas", caption: "Channeled emerald velvet L-shaped sofa with gold trim & glass table" },
+      { src: "4.webp", title: "Espresso Velvet Corner Sofa", category: "Sectional Sofas", caption: "Rich dark brown L-shaped sofa with tufted square ottoman & brass feet" },
+      { src: "5.webp", title: "Warm Taupe Chaise Sectional", category: "Sectional Sofas", caption: "Plush velvet corner chaise with matching tufted ottoman & brass legs" },
+      { src: "6.webp", title: "Chocolate Ribbed Corner Sofa", category: "Sectional Sofas", caption: "Dark brown ribbed sectional with diamond-tufted arms & low wood table" },
+      { src: "7.webp", title: "Ivory Channeled Corner Sofa", category: "Sectional Sofas", caption: "Cream L-shaped sofa paired with a matching mirrored coffee table" },
+      { src: "8.webp", title: "Dove Gray Chaise Sectional", category: "Sectional Sofas", caption: "Ribbed gray lounge sofa with black & brass accents & tufted ottoman" },
 
-      // Kitchens
-      { src: "4.webp", title: "Classic Carved Wood Kitchen", category: "Kitchens", caption: "Warm timber cabinetry with lattice doors, plate rack & sculpted hood" },
-      { src: "5.webp", title: "U-Shaped Timber Kitchen", category: "Kitchens", caption: "Solid wood cabinetry with leaded-glass display doors & tapered hood" },
-      { src: "6.webp", title: "L-Shaped Mahogany Kitchen", category: "Kitchens", caption: "Rich wood millwork with louvered uppers & built-in appliance tower" },
-
-      // Bedrooms
-      { src: "7.webp", title: "Live-Edge Platform Bed Suite", category: "Bedrooms", caption: "Natural grain solid wood bed with backlit carved wall panels" },
-      { src: "8.webp", title: "Walnut Low-Profile Platform Bed", category: "Bedrooms", caption: "Extended horizontal wood headboard paired with vertical fluted paneling" },
-      { src: "9.webp", title: "Minimalist Slatted Bed & Nightstands", category: "Bedrooms", caption: "Floating grooved bedside tables with warm under-glow lighting" },
-
-      // Windows
-      { src: "10.webp", title: "Carved Floral Wood Window", category: "Windows", caption: "High-gloss solid timber casement window with diamond transom lights" },
-      { src: "11.webp", title: "Ornate Curved-Grille Window", category: "Windows", caption: "Sculpted wooden frame with floral jamb carvings & curved slat detailing" },
-      { src: "12.webp", title: "Mahogany Sliding Glass Window", category: "Windows", caption: "Clean modern wood-tone frame with fixed transom & side panels" },
-
-      // Office
-      { src: "13.webp", title: "Executive Walnut Office Suite", category: "Office", caption: "Walnut & matte black desk with matching shelving & fluted wall panels" },
-      { src: "14.webp", title: "Sculptural White Executive Desk", category: "Office", caption: "Modern geometric desk with rounded display shelving & chevron flooring" },
-      { src: "15.webp", title: "Two-Tone Contemporary Office Desk", category: "Office", caption: "Gloss white & amber-wood executive desk with dark slatted feature wall" }
+      // Sofa Sets (Living Room Suites)
+      { src: "9.webp", title: "Ivory Cream 4-Piece Sofa Set", category: "Sofa Sets", caption: "Channeled cream sofa suite with matching square ottoman & footstool" },
+      { src: "10.webp", title: "Champagne Fluted Sofa Set", category: "Sofa Sets", caption: "Warm beige sofa pair framed in brushed gold trim with marble table" },
+      { src: "11.webp", title: "Teal Blue Velvet Sofa Suite", category: "Sofa Sets", caption: "Tufted teal seating set with brass frames & white drawer coffee table" },
+      { src: "12.webp", title: "Charcoal Quilted Sofa Set", category: "Sofa Sets", caption: "Modern gray quilted seating with gold piping & marble-top table" },
+      { src: "13.webp", title: "Ivory & Dark Wood Sofa Suite", category: "Sofa Sets", caption: "Channeled cream seating accented with dark timber & brass trim" },
+      { src: "14.webp", title: "Teal Velvet Lounge Set (Side View)", category: "Sofa Sets", caption: "Angled view of tufted teal armchairs & sofa around white center table" },
+      { src: "15.webp", title: "Warm Gray Walnut-Trim Sofa Set", category: "Sofa Sets", caption: "Channeled stone-gray sofa suite framed in dark walnut armrests", pos: "center 68%" },
+      { src: "16.webp", title: "Caramel Brown Fluted Sofa Set", category: "Sofa Sets", caption: "Two-tone brown fluted seating paired with patterned cream cushions" },
+      { src: "17.webp", title: "Cream Ribbed Lounge Suite", category: "Sofa Sets", caption: "Textured ivory corduroy sofa set arranged with a stone coffee table" },
+      { src: "18.webp", title: "Curved Slate & Oatmeal Sofa Set", category: "Sofa Sets", caption: "Sculpted two-tone curved sofas with matching swivel lounge chairs", pos: "center 55%" },
+      { src: "19.webp", title: "Sand Beige Barrel-Chair Suite", category: "Sofa Sets", caption: "Compact neutral sofa paired with fluted barrel armchairs & wood legs", pos: "center 68%" },
+      { src: "20.webp", title: "Pearl White Channeled Sofa Set", category: "Sofa Sets", caption: "Bright airy 3-piece white seating set with round marble coffee table", pos: "center 55%" },
+      { src: "21.webp", title: "Sage Green Textured Sofa Set", category: "Sofa Sets", caption: "Natural sage sofa & armchair with rounded wood legs & round ottomans", pos: "center 18%" }
     ]
   }
 };

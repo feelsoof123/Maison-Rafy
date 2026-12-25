@@ -579,8 +579,9 @@
     const allItems = (hasRealItems ? gCfg.items : previewItems).map(it => ({
       src: resolveSrc(it.src),
       title: it.title || "Untitled Work",
-      category: it.category || "Woodwork",
-      caption: it.caption || ""
+      category: it.category || "Furniture",
+      caption: it.caption || "",
+      pos: it.pos || ""
     }));
 
     if (setupNote) setupNote.hidden = hasRealItems;
@@ -630,7 +631,7 @@
 
       grid.innerHTML = slice.map((item, i) => `
         <button type="button" class="gallery-item" data-gidx="${i}" aria-label="View ${escapeHtml(item.title)}">
-          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"${item.pos ? ` style="object-position:${escapeHtml(item.pos)};"` : ""}>
           <div class="gallery-item-overlay">
             <div class="gallery-item-top">
               <span class="gallery-item-cat">${escapeHtml(item.category)}</span>
@@ -707,7 +708,7 @@
 
     strip.innerHTML = items.map(it => `
       <a href="./gallery.html" class="home-gallery-tile" aria-label="View ${escapeHtml(it.title || "Gallery Work")}">
-        <img src="${escapeHtml(resolveSrc(it.src))}" alt="${escapeHtml(it.title || "Maison Rafy Work")}" loading="lazy" decoding="async">
+        <img src="${escapeHtml(resolveSrc(it.src))}" alt="${escapeHtml(it.title || "Maison Rafy Work")}" loading="lazy" decoding="async"${it.pos ? ` style="object-position:${escapeHtml(it.pos)};"` : ""}>
         <div class="gallery-item-overlay">
           <div class="gallery-item-top">
             <span class="gallery-item-cat">${escapeHtml(it.category || "Woodwork")}</span>
