@@ -57,20 +57,20 @@
         ["Craft", "Bespoke Kitchen Millwork"],
         ["Cabinetry", "Fluted Walnut & Veneer"],
         ["Hardware", "Soft-Close & Brushed Brass"],
-        ["Accent", "Calacatta Viola Stone"]
+        ["Accent", "Natural Veined Marble"]
       ],
       palette: ["#241E1A", "#6D5B4E", "#D6CBBF", "#C8A45D"]
     },
     {
       id: "calacatta-salon",
       index: "04",
-      title: "Smoked Oak Library Salon",
+      title: "Smoked Oak Library Lounge",
       category: "living-suites",
       label: "Rooms & Suites",
       subtitle: "Floor-to-ceiling built-in bookshelves, fluted pilasters & wood portals",
       image: "./assets/images/hero-living.jpg",
       narrative:
-        "Monumental dark oak bookcases, fluted architectural pilasters, and deeply paneled door portals give this double-height salon timeless warmth, framing the central arched stone fireplace.",
+        "Monumental dark oak bookcases, fluted architectural pilasters, and deeply paneled door portals give this double-height living room timeless warmth, framing the central arched stone fireplace.",
       specs: [
         ["Craft", "Library & Portal Joinery"],
         ["Timber", "Stained Smoked Oak"],
@@ -124,7 +124,7 @@
       subtitle: "Hand-selected smoked oak veneer, knurled brass pulls & natural stone",
       image: "./assets/images/studio-materials.jpg",
       narrative:
-        "Every commission begins at the finish table — selecting seasoned hardwood grains, testing silky matte polish sheen, and pairing timbers with tactile stone, bouclé linen, and solid brass hardware.",
+        "Every commission begins at the finish table — selecting seasoned hardwood grains, testing silky matte polish sheen, and pairing timbers with tactile stone, textured linen, and solid brass hardware.",
       specs: [
         ["Craft", "Material & Finish Specification"],
         ["Timber", "Oak, Walnut & Teak Samples"],
@@ -146,14 +146,21 @@
     toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2600);
   }
 
-  // 1. Preloader
+  // 1. Preloader (plays once per session so returning to Home feels instant)
   function initPreloader() {
     const pre = document.getElementById("preloader");
     if (!pre) return;
+    try {
+      if (sessionStorage.getItem("maison_rafy_intro_seen") === "1") {
+        pre.remove();
+        return;
+      }
+    } catch (_) {}
     body.classList.add("is-loading");
     const dismiss = () => {
       pre.classList.add("is-done");
       body.classList.remove("is-loading");
+      try { sessionStorage.setItem("maison_rafy_intro_seen", "1"); } catch (_) {}
     };
     window.addEventListener("load", () => setTimeout(dismiss, 900), { once: true });
     // Safety fallback so slow networks never trap the user
@@ -178,7 +185,7 @@
       btn.addEventListener("click", () => {
         const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
         apply(next);
-        showToast(next === "dark" ? "Obsidian Noir Atmosphere Active" : "Alabaster Ivory Atmosphere Active");
+        showToast(next === "dark" ? "Obsidian Dark Atmosphere Active" : "Alabaster Ivory Atmosphere Active");
       });
     }
   }
@@ -302,6 +309,12 @@
       if (e.key === "ArrowLeft") render(activeIdx - 1);
       if (e.key === "ArrowRight") render(activeIdx + 1);
     });
+
+    // Open a specific case study directly if linked via hash (e.g., portfolio.html#walnut-doors)
+    const hashId = (window.location.hash || "").replace(/^#/, "");
+    if (hashId && PROJECTS.some(p => p.id === hashId)) {
+      open(hashId);
+    }
   }
 
   // 6. Interactive Atmosphere (Daylight / Evening) Slider
@@ -399,17 +412,59 @@
       socialRow.hidden = links.length === 0;
     }
 
-    // Reserved Developer Card slot (hidden until enabled in site-config.js)
+    // Reserved Studio Map slot (renders on contact.html once contact.mapEmbedUrl is added)
+    const mapSlot = document.getElementById("studioMapSlot");
+    if (mapSlot && c.mapEmbedUrl) {
+      mapSlot.hidden = false;
+      mapSlot.innerHTML = `<iframe src="${escapeHtml(c.mapEmbedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Maison Rafy Studio Location" allowfullscreen></iframe>`;
+    }
+
+    // Reserved Owner / Founder Profile slot (renders on about.html once enabled in site-config.js)
+    const owner = cfg.owner || {};
+    const ownerSlot = document.getElementById("ownerCardSlot");
+    if (ownerSlot && owner.enabled && owner.name) {
+      ownerSlot.hidden = false;
+      ownerSlot.innerHTML = `
+        ${owner.photo ? `<div class="owner-slot-photo"><img src="${escapeHtml(owner.photo)}" alt="${escapeHtml(owner.name)}"></div>` : ""}
+        <div class="owner-slot-meta">
+          <span>${escapeHtml(owner.role || "Founder & Principal Designer")}</span>
+          <h3>${escapeHtml(owner.name)}</h3>
+          ${owner.bio ? `<p>${escapeHtml(owner.bio)}</p>` : ""}
+        </div>
+      `;
+    }
+
+    // Developer Card slot (auto-renders inside footer on every page when enabled in site-config.js)
     const dev = cfg.developer || {};
     const devSlot = document.getElementById("developerCardSlot");
     if (devSlot && dev.enabled && dev.name) {
       devSlot.hidden = false;
+      const devActions = [];
+      const phones = Array.isArray(dev.phones) ? dev.phones.filter(Boolean) : (dev.phone ? [dev.phone] : []);
+      phones.forEach(num => {
+        const clean = String(num).replace(/[^\d+]/g, "");
+        devActions.push(`<a href="tel:${encodeURIComponent(clean)}" class="dev-chip">Call · ${escapeHtml(num)}</a>`);
+      });
+      if (dev.whatsapp) {
+        const waNum = String(dev.whatsapp).replace(/\D/g, "");
+        const waLabel = dev.whatsappDisplay || dev.whatsapp;
+        devActions.push(`<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="dev-chip dev-chip-gold">WhatsApp · ${escapeHtml(waLabel)}</a>`);
+      }
+      if (dev.email) {
+        devActions.push(`<a href="mailto:${encodeURIComponent(dev.email)}" class="dev-chip">${escapeHtml(dev.email)}</a>`);
+      }
+      if (dev.github) {
+        devActions.push(`<a href="${escapeHtml(dev.github)}" target="_blank" rel="noopener noreferrer" class="dev-chip">GitHub</a>`);
+      }
       devSlot.innerHTML = `
-        ${dev.photo ? `<img src="${escapeHtml(dev.photo)}" alt="${escapeHtml(dev.name)}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);">` : ""}
-        <div>
-          <strong style="display:block;font-family:var(--font-display);font-size:20px;color:var(--ink);">${escapeHtml(dev.name)}</strong>
-          <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(dev.role || "Website Developer")}</span>
+        <div class="developer-card-head">
+          ${dev.photo ? `<div class="developer-card-photo"><img src="${escapeHtml(dev.photo)}" alt="${escapeHtml(dev.name)}" loading="lazy"></div>` : ""}
+          <div class="developer-card-info">
+            <span class="developer-card-label">${escapeHtml(dev.role || "Website Developer")}</span>
+            <strong class="developer-card-name">${escapeHtml(dev.name)}</strong>
+          </div>
         </div>
+        ${devActions.length ? `<div class="developer-slot-links">${devActions.join("")}</div>` : ""}
       `;
     }
   }
@@ -640,6 +695,39 @@
     renderGallery();
   }
 
+  // 11b. Home Gallery Teaser Strip (reads first 3 items from site-config.js)
+  function initHomeGalleryPreview() {
+    const strip = document.getElementById("homeGalleryStrip");
+    if (!strip) return;
+    const gCfg = cfg.gallery || {};
+    const folder = gCfg.folder || "./assets/gallery/";
+    const resolveSrc = s => (/^(https?:|data:|\.{1,2}\/|\/)/i.test(s) ? s : folder + s);
+    const items = Array.isArray(gCfg.items) && gCfg.items.length > 0 ? gCfg.items.slice(0, 3) : [];
+    if (!items.length) return;
+
+    strip.innerHTML = items.map(it => `
+      <a href="./gallery.html" class="home-gallery-tile" aria-label="View ${escapeHtml(it.title || "Gallery Work")}">
+        <img src="${escapeHtml(resolveSrc(it.src))}" alt="${escapeHtml(it.title || "Maison Rafy Work")}" loading="lazy" decoding="async">
+        <div class="gallery-item-overlay">
+          <div class="gallery-item-top">
+            <span class="gallery-item-cat">${escapeHtml(it.category || "Woodwork")}</span>
+            <span class="gallery-item-zoom">↗</span>
+          </div>
+          <div class="gallery-item-meta">
+            <h4>${escapeHtml(it.title || "Untitled Work")}</h4>
+            ${it.caption ? `<p>${escapeHtml(it.caption)}</p>` : ""}
+          </div>
+        </div>
+      </a>
+    `).join("");
+
+    const countEl = document.getElementById("homeGalleryCount");
+    if (countEl) {
+      const total = gCfg.items.length;
+      countEl.textContent = `${total} ${total === 1 ? "Work" : "Works"}`;
+    }
+  }
+
   // 12. Disable right-click & text selection on content (keep form fields usable on all screens)
   function initContentProtection() {
     const isEditable = target => {
@@ -670,6 +758,7 @@
   initScrollChoreography();
   initMobileMenu();
   initPortfolio();
+  initHomeGalleryPreview();
   initWorkGallery();
   initAtmosphereSlider();
   initServices();

@@ -1,32 +1,51 @@
 # MAISON RAFY — Interior Design Studio
 
-A luxury, zero-dependency, GitHub Pages-ready website crafted directly from the official **MAISON RAFY** dark/ivory gold-monogram identity.
+A luxury, zero-dependency, multi-page GitHub Pages-ready website crafted directly from the official **MAISON RAFY** dark/ivory gold-monogram identity.
 
-## Features
-- **Dual Signature Theme:** Live **Obsidian Noir** ↔ **Alabaster Ivory** switcher that automatically swaps between the official dark and light logos.
-- **Architectural Preloader & Motion:** Animated `MR` arch monogram intro, hairline scroll progress rail, subtle hero parallax, and staggered reveal choreography.
-- **Curated Portfolio & Case-Study Lightbox:** Filterable interiors with full-screen modal, material specs, color palettes, and keyboard navigation (`←`, `→`, `Esc`).
-- **Interactive Atmosphere Slider:** Drag to compare *Alabaster Daylight* vs *Obsidian Evening* lighting moods.
-- **Disciplines Accordion & 4-Phase Process:** Clean expandable service architecture and atelier workflow.
-- **Visual Identity Showcase:** Cropped business card mockup, both official logos, and click-to-copy hex swatches.
-- **Scalable Work Gallery (`assets/gallery/`):** Drop dozens or hundreds of real woodwork photos inside `assets/gallery/` and register them in `site-config.js` — automatic category filters, lazy loading, "Load More" pagination, and full-screen viewer included.
-- **Future-Ready Config:** Add owner name, phone, WhatsApp, email, address, social links, gallery photos, and the optional developer card anytime inside [`assets/js/site-config.js`](./assets/js/site-config.js) without editing HTML.
+**Live Website:** [https://feelsoof123.github.io/Maison-Rafy/](https://feelsoof123.github.io/Maison-Rafy/)
+
+## Pages (Standard Multi-Page Structure)
+- **`index.html` — Home:** Full hero showcase, studio overview, featured portfolio preview, gallery preview strip, interactive *Daylight Ivory vs. Obsidian Evening* slider, and consultation call-to-action.
+- **`about.html` — About:** Woodwork philosophy, four core pillars, reserved founder/owner profile slot, 4-step studio process, visual identity logos, and copyable hex color swatches.
+- **`portfolio.html` — Portfolio:** Filterable case studies with full-screen modal, material specs, finish palettes, keyboard navigation (`←`, `→`, `Esc`), and direct hash links (e.g., `portfolio.html#walnut-doors`).
+- **`gallery.html` — Gallery:** Scalable real-work photo archive (`assets/gallery/`) with automatic category filters, lazy loading, *Load More* pagination, and full-screen viewer.
+- **`services.html` — Services:** Expandable woodwork disciplines accordion and 4-step project workflow.
+- **`contact.html` — Contact:** Consultation brief builder (copy/download/WhatsApp/email ready), auto-hydrated contact & social links, and reserved studio map embed slot.
+
+## Reserved Future Slots (`assets/js/site-config.js`)
+Everything below stays cleanly hidden until you fill in your real details:
+- **`seo`:** Site URL, default description, and OG image reference (each HTML page also has dedicated SEO/OG comments for custom per-page banners).
+- **`contact`:** Owner name, phone, WhatsApp, email, studio address, city, hours, and `mapEmbedUrl` (auto-renders map on `contact.html`).
+- **`owner`:** Optional founder profile card (auto-renders on `about.html` when `enabled: true`).
+- **`socials`:** Instagram, Facebook, Pinterest, LinkedIn, Behance, YouTube.
+- **`developer`:** Developer credit card in the footer (enabled for Shaiekh Fielsouf Ansari).
+- **`gallery`:** Currently holds 15 work photos (`1.webp`–`15.webp`) and scales easily to 100+.
 
 ## Project Structure
 ```text
-├── .nojekyll
-├── .gitignore
 ├── 404.html
-├── favicon.svg
 ├── index.html
+├── about.html
+├── portfolio.html
+├── gallery.html
+├── services.html
+├── contact.html
+├── favicon.svg
+├── og-image.jpg
 ├── og-image.png
+├── robots.txt
+├── sitemap.xml
 ├── README.md
 └── assets/
     ├── css/styles.css
     ├── js/site-config.js
     ├── js/app.js
+    ├── gallery/
+    │   ├── 1.webp … 15.webp
+    │   └── README.md
     └── images/
         ├── brand-cards.jpg
+        ├── developer.webp
         ├── logo-dark.png
         ├── logo-light.png
         ├── mr-monogram.png
@@ -40,7 +59,7 @@ A luxury, zero-dependency, GitHub Pages-ready website crafted directly from the 
 ```
 
 ## Deploy on GitHub Pages
-1. Create a new public GitHub repository (e.g., `maison-rafy`).
+1. Create a public GitHub repository (e.g., `Maison-Rafy`).
 2. Upload everything inside this folder (except `assets/originals/`).
 3. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `/ (root)` → Save**.
 4. Your site will be live within 1–2 minutes.
