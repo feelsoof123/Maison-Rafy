@@ -12,14 +12,14 @@ A luxury, zero-dependency, multi-page GitHub Pages-ready website crafted directl
 - **`services.html` — Services:** Expandable woodwork disciplines accordion and 4-step project workflow.
 - **`contact.html` — Contact:** Consultation brief builder (copy/download/WhatsApp/email ready), auto-hydrated contact & social links, and reserved studio map embed slot.
 
-## Reserved Future Slots (`assets/js/site-config.js`)
-Everything below stays cleanly hidden until you fill in your real details:
+## Site Configuration (`assets/js/site-config.js`)
+Everything below is configured in `assets/js/site-config.js` (empty fields stay cleanly hidden until filled in):
 - **`seo`:** Site URL, default description, and OG image reference (each HTML page also has dedicated SEO/OG comments for custom per-page banners).
-- **`contact`:** Owner name, phone, WhatsApp, email, studio address, city, hours, and `mapEmbedUrl` (auto-renders map on `contact.html`).
-- **`owner`:** Optional founder profile card (auto-renders on `about.html` when `enabled: true`).
-- **`socials`:** Instagram, Facebook, Pinterest, LinkedIn, Behance, YouTube.
+- **`contact`:** Configured for **Muhammad Kamish** (`+92 316 8334634`, WhatsApp `923168334634`, email `maisonrafy@gmail.com`). Studio `address`, `city`, and `mapEmbedUrl` (auto-renders map on `contact.html`) remain ready to fill in later.
+- **`owner`:** Founder profile card enabled for **Muhammad Kamish** (`assets/images/owner.jpeg`), auto-rendering on `about.html`.
+- **`socials`:** Reserved for Instagram, Facebook, Pinterest, LinkedIn, Behance, YouTube.
 - **`developer`:** Developer credit card in the footer (enabled for Shaiekh Fielsouf Ansari).
-- **`gallery`:** Currently holds 15 work photos (`1.webp`–`15.webp`) and scales easily to 100+.
+- **`gallery`:** Currently holds 21 work photos (`1.webp`–`21.webp`) and scales easily to 100+.
 
 ## Project Structure
 ```text
@@ -41,11 +41,12 @@ Everything below stays cleanly hidden until you fill in your real details:
     ├── js/site-config.js
     ├── js/app.js
     ├── gallery/
-    │   ├── 1.webp … 15.webp
+    │   ├── 1.webp … 21.webp
     │   └── README.md
     └── images/
         ├── brand-cards.jpg
         ├── developer.webp
+        ├── owner.jpeg
         ├── logo-dark.png
         ├── logo-light.png
         ├── mr-monogram.png

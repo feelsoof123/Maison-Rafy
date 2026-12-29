@@ -18,25 +18,25 @@ window.MAISON_RAFY_CONFIG = {
     defaultDescription: "Maison Rafy is a luxury woodwork and interior design studio specializing in solid walnut doors, fluted wall paneling, bespoke kitchens, wardrobes, and architectural timber craftsmanship."
   },
 
-  // Fill these in whenever ready — leave empty "" to keep preview state clean.
+  // Contact details — auto-hydrated on contact.html & inquiry form
   contact: {
-    ownerName: "",        // e.g., "Rafy ..."
-    phone: "",            // e.g., "+92 300 0000000"
-    whatsapp: "",         // e.g., "923000000000" (digits only)
-    email: "",            // e.g., "studio@maisonrafy.com"
+    ownerName: "Muhammad Kamish",
+    phone: "+92 316 8334634",
+    whatsapp: "923168334634",
+    email: "maisonrafy@gmail.com",
     address: "",          // e.g., "Studio Address"
     city: "",             // e.g., "Karachi / Lahore / Dubai"
     hours: "By Private Appointment",
     mapEmbedUrl: ""       // e.g., Google Maps iframe embed URL (renders on contact.html)
   },
 
-  // Optional Owner / Founder Profile — auto-renders on about.html when enabled: true
+  // Owner / Founder Profile — renders on about.html
   owner: {
-    enabled: false,
-    name: "",
+    enabled: true,
+    name: "Muhammad Kamish",
     role: "Founder & Principal Designer",
-    photo: "",            // e.g., "./assets/images/owner.jpg"
-    bio: ""
+    photo: "./assets/images/owner.jpeg",
+    bio: "Leading Maison Rafy with a commitment to seasoned solid hardwoods, precision architectural joinery, and timeless interior craftsmanship — overseeing every commission from material selection to final installation."
   },
 
   socials: {
