@@ -596,6 +596,7 @@
     const backToAllBtn = document.getElementById("galleryBackToAll");
     const emptyState = document.getElementById("galleryEmpty");
     const loadMoreBtn = document.getElementById("galleryLoadMore");
+    const showAllBtn = document.getElementById("galleryShowAll");
     const setupNote = document.getElementById("gallerySetupNote");
     if (!section || !grid || !filterBar) return;
 
@@ -793,6 +794,7 @@
           `;
         }
         if (loadMoreBtn) loadMoreBtn.hidden = true;
+        if (showAllBtn) showAllBtn.hidden = true;
         return;
       }
 
@@ -803,9 +805,12 @@
         emptyState.innerHTML = "";
       }
 
-      grid.innerHTML = slice.map((item, i) => `
+      grid.innerHTML = slice.map((item, i) => {
+        const isEager = i < 12;
+        const loadAttrs = isEager ? 'loading="eager" decoding="auto"' : 'loading="lazy" decoding="async"';
+        return `
         <button type="button" class="gallery-item" data-gidx="${i}" aria-label="View ${escapeHtml(item.title)}">
-          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"${item.pos ? ` style="object-position:${escapeHtml(item.pos)};"` : ""}>
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" ${loadAttrs}${item.pos ? ` style="object-position:${escapeHtml(item.pos)};"` : ""}>
           <div class="gallery-item-overlay">
             <div class="gallery-item-top">
               <span class="gallery-item-cat">${escapeHtml(item.category)}</span>
@@ -817,13 +822,26 @@
             </div>
           </div>
         </button>
-      `).join("");
+      `;
+      }).join("");
 
+      grid.querySelectorAll("img").forEach(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          img.closest(".gallery-item")?.classList.add("is-loaded");
+        }
+      });
+
+      const remaining = filtered.length - slice.length;
       if (loadMoreBtn) {
-        const remaining = filtered.length - slice.length;
         loadMoreBtn.hidden = remaining <= 0;
         if (remaining > 0) {
           loadMoreBtn.textContent = `Load More Works (${remaining} more) ↓`;
+        }
+      }
+      if (showAllBtn) {
+        showAllBtn.hidden = remaining <= 0 || remaining <= pageSize;
+        if (!showAllBtn.hidden) {
+          showAllBtn.textContent = `Show All ${filtered.length} Works`;
         }
       }
     };
@@ -885,6 +903,18 @@
       }
     });
 
+    grid.addEventListener("load", e => {
+      if (e.target && e.target.tagName === "IMG") {
+        e.target.closest(".gallery-item")?.classList.add("is-loaded");
+      }
+    }, true);
+
+    grid.addEventListener("error", e => {
+      if (e.target && e.target.tagName === "IMG") {
+        e.target.closest(".gallery-item")?.classList.add("is-loaded");
+      }
+    }, true);
+
     grid.addEventListener("click", e => {
       const card = e.target.closest("[data-gidx]");
       if (!card) return;
@@ -893,6 +923,11 @@
 
     loadMoreBtn?.addEventListener("click", () => {
       visibleCount += pageSize;
+      renderGallery();
+    });
+
+    showAllBtn?.addEventListener("click", () => {
+      visibleCount = filtered.length;
       renderGallery();
     });
 
