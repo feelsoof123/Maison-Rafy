@@ -434,7 +434,7 @@
       `;
     }
 
-    // Developer Card slot (auto-renders inside footer on every page when enabled in site-config.js)
+    // Developer Card slot — collapsed behind a sleek footer button on every page
     const dev = cfg.developer || {};
     const devSlot = document.getElementById("developerCardSlot");
     if (devSlot && dev.enabled && dev.name) {
@@ -457,15 +457,53 @@
         devActions.push(`<a href="${escapeHtml(dev.github)}" target="_blank" rel="noopener noreferrer" class="dev-chip">GitHub</a>`);
       }
       devSlot.innerHTML = `
-        <div class="developer-card-head">
-          ${dev.photo ? `<div class="developer-card-photo"><img src="${escapeHtml(dev.photo)}" alt="${escapeHtml(dev.name)}" loading="lazy"></div>` : ""}
-          <div class="developer-card-info">
-            <span class="developer-card-label">${escapeHtml(dev.role || "Website Developer")}</span>
-            <strong class="developer-card-name">${escapeHtml(dev.name)}</strong>
+        <div class="dev-toggle-bar">
+          <button type="button" class="dev-toggle-btn" id="devCardToggle" aria-expanded="false" aria-controls="developerCardPanel">
+            <span class="dev-toggle-dot" aria-hidden="true"></span>
+            <span class="dev-toggle-label">Website Developer</span>
+            <span class="dev-toggle-icon" aria-hidden="true">+</span>
+          </button>
+        </div>
+        <div class="dev-card-panel" id="developerCardPanel" role="region" aria-label="Website developer information" aria-hidden="true">
+          <div class="dev-card-panel-clip">
+            <div class="dev-card-inner">
+              <button type="button" class="dev-card-close" id="devCardClose" aria-label="Close developer card">✕</button>
+              <div class="developer-card-head">
+                ${dev.photo ? `<div class="developer-card-photo"><img src="${escapeHtml(dev.photo)}" alt="${escapeHtml(dev.name)}" loading="lazy"></div>` : ""}
+                <div class="developer-card-info">
+                  <span class="developer-card-label">${escapeHtml(dev.role || "Website Developer")}</span>
+                  <strong class="developer-card-name">${escapeHtml(dev.name)}</strong>
+                </div>
+              </div>
+              ${devActions.length ? `<div class="developer-slot-links">${devActions.join("")}</div>` : ""}
+            </div>
           </div>
         </div>
-        ${devActions.length ? `<div class="developer-slot-links">${devActions.join("")}</div>` : ""}
       `;
+
+      const toggleBtn = document.getElementById("devCardToggle");
+      const closeBtn = document.getElementById("devCardClose");
+      const panel = document.getElementById("developerCardPanel");
+
+      const setOpen = isOpen => {
+        devSlot.classList.toggle("is-open", isOpen);
+        toggleBtn?.setAttribute("aria-expanded", String(isOpen));
+        panel?.setAttribute("aria-hidden", String(!isOpen));
+      };
+
+      toggleBtn?.addEventListener("click", () => {
+        setOpen(!devSlot.classList.contains("is-open"));
+      });
+      closeBtn?.addEventListener("click", () => {
+        setOpen(false);
+        toggleBtn?.focus();
+      });
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape" && devSlot.classList.contains("is-open")) {
+          setOpen(false);
+          toggleBtn?.focus();
+        }
+      });
     }
   }
 
@@ -545,12 +583,18 @@
     });
   }
 
-  // 11. Scalable Work Gallery (reads from site-config.js -> gallery.items)
+  // 11. Scalable Categorized Work Gallery (reads from site-config.js -> gallery)
   function initWorkGallery() {
     const section = document.getElementById("gallery");
     const grid = document.getElementById("galleryGrid");
+    const catGrid = document.getElementById("galleryCategoryGrid");
+    const showcase = document.getElementById("galleryShowcase");
     const filterBar = document.getElementById("galleryFilterBar");
     const countPill = document.getElementById("galleryCountPill");
+    const activeEyebrow = document.getElementById("galleryActiveEyebrow");
+    const activeTitle = document.getElementById("galleryActiveTitle");
+    const backToAllBtn = document.getElementById("galleryBackToAll");
+    const emptyState = document.getElementById("galleryEmpty");
     const loadMoreBtn = document.getElementById("galleryLoadMore");
     const setupNote = document.getElementById("gallerySetupNote");
     if (!section || !grid || !filterBar) return;
@@ -565,33 +609,93 @@
     const pageSize = Math.max(3, Number(gCfg.pageSize) || 9);
     const hasRealItems = Array.isArray(gCfg.items) && gCfg.items.length > 0;
 
+    // Minimalist architectural line icons for gallery category cards
+    const CATEGORY_ICONS = {
+      sofa: '<path d="M5 12V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V12"/><path d="M3 13.5A2 2 0 0 1 5 11.5h14a2 2 0 0 1 2 2V17H3v-3.5Z"/><path d="M5 17v2M19 17v2"/>',
+      sectional: '<path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-6H5a2 2 0 0 1-2-2Z"/><path d="M3 9h10M13 12v7"/>',
+      bed: '<path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M6.5 11V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M12.5 11V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3 11h18v6H3v-6ZM4 17v2M20 17v2"/>',
+      door: '<path d="M5 21V9a7 7 0 0 1 14 0v12"/><path d="M12 2v19M3 21h18"/><circle cx="10" cy="13" r="0.6" fill="currentColor"/><circle cx="14" cy="13" r="0.6" fill="currentColor"/>',
+      window: '<path d="M4 20V9a8 8 0 0 1 16 0v11H4Z"/><path d="M12 1v19M4 12h16M3 20h18"/>',
+      kitchen: '<rect x="3" y="4" width="18" height="6"/><rect x="3" y="13" width="18" height="7"/><path d="M9 4v6M15 4v6M9 13v7M15 13v7M6 7h1M12 7h1M18 7h1M6 15.5h1.5M11.2 15.5h1.5M16.5 15.5h1.5"/>',
+      wardrobe: '<rect x="4" y="3" width="16" height="18"/><path d="M12 3v18M4 17h16M10 10.5v2M14 10.5v2"/>',
+      paneling: '<path d="M4 4h16v16H4z"/><path d="M7.2 4v16M10.4 4v16M13.6 4v16M16.8 4v16"/>',
+      vanity: '<path d="M8 9V6.5a4 4 0 0 1 8 0V9"/><rect x="3" y="12" width="18" height="6"/><path d="M9 12v6M15 12v6M5.5 18v2M18.5 18v2"/>',
+      dining: '<path d="M3 10h18M5 10l1 9M19 10l-1 9M9 10l-.5-4h-3M15 10l.5-4h3"/><path d="M7 14h10"/>',
+      office: '<path d="M3 11h18v2H3zM5 13v7M19 13v7M14 13v7"/><rect x="7" y="5" width="10" height="6" rx="0.5"/>',
+      stairs: '<path d="M3 20h18"/><path d="M4 20v-3h4v-3h4v-3h4V8h4V4"/>',
+      arch: '<path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18"/>'
+    };
+
+    const getIconSvg = key =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATEGORY_ICONS[key] || CATEGORY_ICONS.arch}</svg>`;
+
+    const slugify = str =>
+      String(str || "")
+        .toLowerCase()
+        .trim()
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+    const pad2 = n => String(n).padStart(2, "0");
+
     // Fallback preview frames so the gallery looks finished until real photos are added
     const previewItems = [
       { src: "./assets/images/wood-doors.jpg", title: "Solid Walnut Main Door", category: "Doors", caption: "Arched fluted pivot entrance with brass inlays" },
-      { src: "./assets/images/project-penthouse.jpg", title: "Fluted Wall Paneling", category: "Paneling", caption: "Curved smoked walnut slats & arch niche" },
+      { src: "./assets/images/project-penthouse.jpg", title: "Fluted Wall Paneling", category: "Wall Paneling", caption: "Curved smoked walnut slats & arch niche" },
       { src: "./assets/images/project-kitchen.jpg", title: "Custom Arched Kitchen", category: "Kitchens", caption: "Full-height walnut millwork & island" },
-      { src: "./assets/images/hero-living.jpg", title: "Built-In Timber Library", category: "Joinery", caption: "Double-height smoked oak shelves & pilasters" },
+      { src: "./assets/images/hero-living.jpg", title: "Built-In Timber Library", category: "Offices & Libraries", caption: "Double-height smoked oak shelves & pilasters" },
       { src: "./assets/images/project-marble-bath.jpg", title: "Floating Oak Vanity", category: "Vanities", caption: "Sealed timber drawers with warm under-glow" },
-      { src: "./assets/images/project-suite.jpg", title: "Flush Suite Doors & Floor", category: "Doors", caption: "Full-height oak doors & wide-plank wood floor" }
+      { src: "./assets/images/project-suite.jpg", title: "Smoked Oak Bedroom Suite", category: "Beds", caption: "Arched alcove suite with flush oak doors" }
     ];
 
     const resolveSrc = s => (/^(https?:|data:|\.{1,2}\/|\/)/i.test(s) ? s : folder + s);
     const allItems = (hasRealItems ? gCfg.items : previewItems).map(it => ({
       src: resolveSrc(it.src),
       title: it.title || "Untitled Work",
-      category: it.category || "Furniture",
+      category: (it.category || "Furniture").trim(),
       caption: it.caption || "",
       pos: it.pos || ""
     }));
 
     if (setupNote) setupNote.hidden = hasRealItems;
 
-    const categories = ["All", ...Array.from(new Set(allItems.map(i => i.category)))];
+    // Build category catalog from site-config.js, preserving custom categories added later
+    const configuredCats = Array.isArray(gCfg.categories) ? gCfg.categories : [];
+    const categoryList = configuredCats.map(cat => ({
+      id: cat.id || slugify(cat.name),
+      name: String(cat.name || "").trim(),
+      subtitle: cat.subtitle || "",
+      icon: cat.icon || "arch"
+    })).filter(cat => cat.name);
+
+    const catByKey = new Map(categoryList.map(cat => [cat.name.toLowerCase(), cat]));
+
+    allItems.forEach(item => {
+      const key = item.category.toLowerCase();
+      if (!catByKey.has(key)) {
+        const extra = {
+          id: slugify(item.category),
+          name: item.category,
+          subtitle: "Curated studio collection",
+          icon: "arch"
+        };
+        categoryList.push(extra);
+        catByKey.set(key, extra);
+      } else {
+        // Normalize item category casing to match canonical category name
+        item.category = catByKey.get(key).name;
+      }
+    });
+
+    const getCatCount = catName =>
+      catName === "All"
+        ? allItems.length
+        : allItems.filter(i => i.category.toLowerCase() === catName.toLowerCase()).length;
+
     let activeCat = "All";
     let visibleCount = pageSize;
     let filtered = allItems.slice();
-
-    const pad2 = n => String(n).padStart(2, "0");
 
     // Fullscreen gallery viewer
     const glb = document.getElementById("galleryLightbox");
@@ -622,11 +726,81 @@
       body.classList.remove("modal-open");
     };
 
+    const renderCategoryCards = () => {
+      if (!catGrid) return;
+      catGrid.innerHTML = categoryList.map((cat, idx) => {
+        const count = getCatCount(cat.name);
+        const isActive = activeCat.toLowerCase() === cat.name.toLowerCase();
+        const badgeText = count > 0 ? `${count} ${count === 1 ? "Photo" : "Photos"}` : "Coming Soon";
+        return `
+          <button type="button" class="gallery-cat-card${isActive ? " is-active" : ""}${count === 0 ? " is-empty" : ""}" data-gcat-card="${escapeHtml(cat.name)}" aria-pressed="${isActive}">
+            <div class="gallery-cat-top">
+              <span class="gallery-cat-index">${pad2(idx + 1)}</span>
+              <span class="gallery-cat-badge${count > 0 ? " has-items" : ""}">${badgeText}</span>
+            </div>
+            <div class="gallery-cat-icon">${getIconSvg(cat.icon)}</div>
+            <div class="gallery-cat-bottom">
+              <div>
+                <h3 class="gallery-cat-title">${escapeHtml(cat.name)}</h3>
+                ${cat.subtitle ? `<p class="gallery-cat-sub">${escapeHtml(cat.subtitle)}</p>` : ""}
+              </div>
+              <span class="gallery-cat-arrow" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    };
+
     const renderGallery = () => {
-      filtered = activeCat === "All" ? allItems.slice() : allItems.filter(i => i.category === activeCat);
+      const isAll = activeCat === "All";
+      filtered = isAll
+        ? allItems.slice()
+        : allItems.filter(i => i.category.toLowerCase() === activeCat.toLowerCase());
       const slice = filtered.slice(0, visibleCount);
+
       if (countPill) {
-        countPill.textContent = `${filtered.length} ${filtered.length === 1 ? "Work" : "Works"}`;
+        countPill.textContent = isAll
+          ? `${allItems.length} ${allItems.length === 1 ? "Work" : "Works"} · ${categoryList.length} Categories`
+          : `${filtered.length} ${filtered.length === 1 ? "Work" : "Works"}`;
+      }
+      if (activeEyebrow) {
+        activeEyebrow.textContent = isAll ? "Complete Archive" : "Selected Collection";
+      }
+      if (activeTitle) {
+        activeTitle.textContent = isAll ? "All Works" : activeCat;
+      }
+      if (backToAllBtn) {
+        backToAllBtn.hidden = isAll;
+      }
+
+      if (filtered.length === 0) {
+        const meta = catByKey.get(activeCat.toLowerCase()) || { name: activeCat, subtitle: "", icon: "arch" };
+        grid.innerHTML = "";
+        grid.hidden = true;
+        if (emptyState) {
+          emptyState.hidden = false;
+          emptyState.innerHTML = `
+            <div class="gallery-empty-inner">
+              <div class="gallery-empty-icon">${getIconSvg(meta.icon)}</div>
+              <span class="eyebrow center">Archive Collection</span>
+              <h3>${escapeHtml(meta.name)} — <em>Updating Soon</em></h3>
+              <p>Photographs of our bespoke ${escapeHtml(meta.name.toLowerCase())} commissions are being curated for this collection. Explore our available works in the meantime or book a consultation to view private samples.</p>
+              <div class="gallery-empty-actions">
+                <button type="button" class="btn btn-gold" data-greset="1">Browse All Works</button>
+                <a href="./contact.html" class="btn btn-outline">Request Samples →</a>
+              </div>
+            </div>
+          `;
+        }
+        if (loadMoreBtn) loadMoreBtn.hidden = true;
+        return;
+      }
+
+      grid.hidden = false;
+      grid.classList.add("is-visible");
+      if (emptyState) {
+        emptyState.hidden = true;
+        emptyState.innerHTML = "";
       }
 
       grid.innerHTML = slice.map((item, i) => `
@@ -655,18 +829,59 @@
     };
 
     const renderFilters = () => {
-      filterBar.innerHTML = categories.map(cat => `
-        <button type="button" class="filter-btn ${cat === activeCat ? "is-active" : ""}" data-gcat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
-      `).join("");
+      const allBtn = `<button type="button" role="tab" aria-selected="${activeCat === "All"}" class="filter-btn ${activeCat === "All" ? "is-active" : ""}" data-gcat="All">All <span class="filter-btn-count">${allItems.length}</span></button>`;
+      const catBtns = categoryList.map(cat => {
+        const count = getCatCount(cat.name);
+        const isActive = activeCat.toLowerCase() === cat.name.toLowerCase();
+        return `<button type="button" role="tab" aria-selected="${isActive}" class="filter-btn${isActive ? " is-active" : ""}${count === 0 ? " is-empty" : ""}" data-gcat="${escapeHtml(cat.name)}">${escapeHtml(cat.name)} <span class="filter-btn-count">${count}</span></button>`;
+      }).join("");
+      filterBar.innerHTML = allBtn + catBtns;
     };
+
+    const selectCategory = (catName, opts = {}) => {
+      activeCat = catName || "All";
+      visibleCount = pageSize;
+      renderCategoryCards();
+      renderFilters();
+      renderGallery();
+
+      if (opts.updateHash !== false && window.history?.replaceState) {
+        if (activeCat === "All") {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        } else {
+          const meta = catByKey.get(activeCat.toLowerCase());
+          const hash = meta ? meta.id : slugify(activeCat);
+          window.history.replaceState(null, "", `#${hash}`);
+        }
+      }
+
+      if (opts.scroll && showcase) {
+        const yOffset = -112;
+        const targetY = showcase.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+      }
+    };
+
+    catGrid?.addEventListener("click", e => {
+      const card = e.target.closest("[data-gcat-card]");
+      if (!card) return;
+      selectCategory(card.dataset.gcatCard || "All", { scroll: true });
+    });
 
     filterBar.addEventListener("click", e => {
       const btn = e.target.closest("[data-gcat]");
       if (!btn) return;
-      activeCat = btn.dataset.gcat || "All";
-      visibleCount = pageSize;
-      renderFilters();
-      renderGallery();
+      selectCategory(btn.dataset.gcat || "All", { scroll: false });
+    });
+
+    backToAllBtn?.addEventListener("click", () => {
+      selectCategory("All", { scroll: false });
+    });
+
+    emptyState?.addEventListener("click", e => {
+      if (e.target.closest("[data-greset]")) {
+        selectCategory("All", { scroll: false });
+      }
     });
 
     grid.addEventListener("click", e => {
@@ -692,8 +907,26 @@
       if (e.key === "ArrowRight") renderViewer(glbIdx + 1);
     });
 
-    renderFilters();
-    renderGallery();
+    // Support direct links to a specific category (e.g., gallery.html#doors)
+    const initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+    const matchedCat = initialHash
+      ? categoryList.find(c => c.id.toLowerCase() === initialHash || slugify(c.name) === initialHash)
+      : null;
+
+    if (matchedCat) {
+      selectCategory(matchedCat.name, { updateHash: false, scroll: false });
+      requestAnimationFrame(() => {
+        if (showcase) {
+          showcase.querySelectorAll("[data-reveal]").forEach(el => el.classList.add("is-visible"));
+          const targetY = showcase.getBoundingClientRect().top + window.pageYOffset - 112;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: "auto" });
+        }
+      });
+    } else {
+      renderCategoryCards();
+      renderFilters();
+      renderGallery();
+    }
   }
 
   // 11b. Home Gallery Teaser Strip (reads first 3 items from site-config.js)

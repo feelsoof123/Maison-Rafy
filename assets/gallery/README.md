@@ -1,19 +1,17 @@
-# Maison Rafy — Work Gallery Folder
+# Maison Rafy — Work Gallery Folders
 
-Drop your real woodwork & project photographs inside this folder (`.jpg`, `.jpeg`, `.png`, or `.webp`).
-
-Then register them inside [`assets/js/site-config.js`](../js/site-config.js) under `gallery.items`:
+Har category ka apna dedicated folder `assets/gallery/` ke andar bana hua hai. Jab bhi nayi photos add karni hon, unhein mutaliqa folder me daal dein (`.jpg`, `.jpeg`, `.png`, ya `.webp`) aur [`assets/js/site-config.js`](../js/site-config.js) ke `gallery.items` me register kar dein:
 
 ```js
 items: [
   {
-    src: "door-01.jpg",
+    src: "doors/door-01.webp",
     title: "Main Entrance Pivot Door",
     category: "Doors",
     caption: "Solid walnut arched door with brass inlay"
   },
   {
-    src: "kitchen-01.jpg",
+    src: "kitchens/kitchen-01.webp",
     title: "Walnut Modular Kitchen",
     category: "Kitchens",
     caption: "Fluted cabinetry with soft-close hardware"
@@ -21,8 +19,26 @@ items: [
 ]
 ```
 
+## Available Folders & Categories
+
+| Category Name | Folder Path | Direct Link Hash |
+| --- | --- | --- |
+| `Sofa Sets` | `assets/gallery/sofa-sets/` | `gallery.html#sofa-sets` |
+| `Sectional Sofas` | `assets/gallery/sectional-sofas/` | `gallery.html#sectional-sofas` |
+| `Beds` | `assets/gallery/beds/` | `gallery.html#beds` |
+| `Doors` | `assets/gallery/doors/` | `gallery.html#doors` |
+| `Windows` | `assets/gallery/windows/` | `gallery.html#windows` |
+| `Kitchens` | `assets/gallery/kitchens/` | `gallery.html#kitchens` |
+| `Wardrobes` | `assets/gallery/wardrobes/` | `gallery.html#wardrobes` |
+| `Wall Paneling` | `assets/gallery/wall-paneling/` | `gallery.html#wall-paneling` |
+| `Vanities` | `assets/gallery/vanities/` | `gallery.html#vanities` |
+| `Dining & Tables` | `assets/gallery/dining-tables/` | `gallery.html#dining-tables` |
+| `Offices & Libraries` | `assets/gallery/offices/` | `gallery.html#offices` |
+| `Staircases & Ceilings` | `assets/gallery/staircases-ceilings/` | `gallery.html#staircases-ceilings` |
+
 ## Notes
-- Category filter tabs are created **automatically** from whatever categories you use.
-- **Load More** pagination (`gallery.pageSize`) keeps the page fast even with 100+ photos.
-- Images use native `loading="lazy"` so GitHub Pages stays quick on mobile & desktop.
+- Empty folders me `.gitkeep` file rakhi gayi hai taake GitHub / Git unhein preserve rakhe. Photos add karne ke baad `.gitkeep` rehne dein ya hata dein — dono theek hain.
+- Empty categories par website automatically **Updating Soon** panel dikhati hai jab tak aap unke liye photos register na kar dein.
+- Ready-to-uncomment example lines har folder ke sath `assets/js/site-config.js` me pehle se maujood hain.
+- **Load More** pagination (`gallery.pageSize`) aur `loading="lazy"` site ko 100+ photos ke baad bhi fast rakhte hain.
 - Recommended photo width: `1200px–1600px` JPG/WebP (~150KB–400KB each).

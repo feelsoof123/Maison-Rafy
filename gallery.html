@@ -91,7 +91,7 @@
           <span aria-current="page">Gallery</span>
         </nav>
         <h1 class="page-hero-title">Work <em>Gallery</em></h1>
-        <p class="page-hero-lead">A growing archive of completed woodwork photographs with automatic category filters, lazy loading, and full-screen viewing.</p>
+        <p class="page-hero-lead">Explore our organized archive of bespoke furniture and woodwork — jump straight to any category and tap any photograph for full-screen viewing.</p>
       </div>
     </section>
 
@@ -103,7 +103,7 @@
             <span class="eyebrow">Work Archive</span>
             <h2 class="section-title">Living <em>Craft</em> Gallery</h2>
             <p class="section-lead" id="galleryLead">
-              Filter by category or tap any photograph to open it in full-screen view. Use arrow keys or on-screen buttons to browse.
+              Choose a category button below to filter our archive, or tap any photograph to open it in full-screen view. Use arrow keys or on-screen buttons to browse.
             </p>
           </div>
           <div class="gallery-count-pill" id="galleryCountPill">0 Works</div>
@@ -111,9 +111,11 @@
 
         <div class="gallery-toolbar" data-reveal>
           <div class="filter-bar" id="galleryFilterBar" role="tablist" aria-label="Filter gallery"></div>
+          <button type="button" class="gallery-reset-btn" id="galleryBackToAll" hidden>← All Works</button>
         </div>
 
         <div class="gallery-grid" id="galleryGrid" data-reveal></div>
+        <div class="gallery-empty" id="galleryEmpty" hidden></div>
 
         <div class="gallery-actions" id="galleryActions">
           <button type="button" class="btn btn-outline" id="galleryLoadMore" hidden>Load More Works ↓</button>
