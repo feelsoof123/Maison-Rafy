@@ -955,7 +955,19 @@ html[data-theme="light"] .site-footer .logo-for-light { display: block; }
   white-space: nowrap;
 }
 .gallery-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 34px;
+}
+.gallery-toolbar .filter-bar {
+  flex: 1 1 560px;
+}
+.gallery-toolbar .gallery-reset-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .gallery-category-grid {
   display: grid;
