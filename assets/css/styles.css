@@ -1232,13 +1232,23 @@ html[data-theme="light"] .site-footer .logo-for-light { display: block; }
 .gallery-item {
   position: relative;
   overflow: hidden;
-  background: var(--bg-card);
+  background:
+    linear-gradient(110deg, var(--bg-card) 30%, rgba(200, 164, 93, 0.08) 50%, var(--bg-card) 70%) 0 0 / 220% 100%;
+  animation: galleryShimmer 1.8s ease-in-out infinite;
   border: 1px solid var(--border);
   aspect-ratio: 4 / 3;
   cursor: pointer;
   padding: 0;
   text-align: left;
   transition: border-color 0.35s ease, transform 0.5s var(--ease-lux), box-shadow 0.45s ease;
+}
+.gallery-item.is-loaded {
+  animation: none;
+  background: var(--bg-card);
+}
+@keyframes galleryShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
 }
 .gallery-item:hover {
   border-color: var(--gold-line-strong);
@@ -1317,6 +1327,9 @@ html[data-theme="light"] .site-footer .logo-for-light { display: block; }
 .gallery-actions {
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-top: 34px;
 }
 .gallery-actions .btn[hidden] { display: none; }
