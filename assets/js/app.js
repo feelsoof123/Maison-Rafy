@@ -855,9 +855,10 @@
         }
       }
 
-      if (opts.scroll && showcase) {
+      if (opts.scroll) {
+        const targetEl = showcase || section;
         const yOffset = -112;
-        const targetY = showcase.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        const targetY = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
         window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
       }
     };
@@ -908,39 +909,82 @@
     });
 
     // Support direct links to a specific category (e.g., gallery.html#doors)
-    const initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-    const matchedCat = initialHash
-      ? categoryList.find(c => c.id.toLowerCase() === initialHash || slugify(c.name) === initialHash)
-      : null;
+    const applyHashCategory = shouldScroll => {
+      const initialHash = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+      const matchedCat = initialHash
+        ? categoryList.find(c => c.id.toLowerCase() === initialHash || slugify(c.name) === initialHash)
+        : null;
 
-    if (matchedCat) {
-      selectCategory(matchedCat.name, { updateHash: false, scroll: false });
-      requestAnimationFrame(() => {
-        if (showcase) {
-          showcase.querySelectorAll("[data-reveal]").forEach(el => el.classList.add("is-visible"));
-          const targetY = showcase.getBoundingClientRect().top + window.pageYOffset - 112;
-          window.scrollTo({ top: Math.max(0, targetY), behavior: "auto" });
+      if (matchedCat) {
+        selectCategory(matchedCat.name, { updateHash: false, scroll: false });
+        if (shouldScroll) {
+          requestAnimationFrame(() => {
+            const targetEl = showcase || section;
+            targetEl.querySelectorAll("[data-reveal]").forEach(el => el.classList.add("is-visible"));
+            const targetY = targetEl.getBoundingClientRect().top + window.pageYOffset - 112;
+            window.scrollTo({ top: Math.max(0, targetY), behavior: "auto" });
+          });
         }
-      });
-    } else {
+        return true;
+      }
+      return false;
+    };
+
+    if (!applyHashCategory(true)) {
       renderCategoryCards();
       renderFilters();
       renderGallery();
     }
+
+    window.addEventListener("hashchange", () => {
+      if (!applyHashCategory(true)) {
+        selectCategory("All", { updateHash: false, scroll: false });
+      }
+    });
   }
 
-  // 11b. Home Gallery Teaser Strip (reads first 3 items from site-config.js)
+  // 11b. Home Gallery Teaser Strip (picks up to 3 distinct categories from site-config.js)
   function initHomeGalleryPreview() {
     const strip = document.getElementById("homeGalleryStrip");
     if (!strip) return;
     const gCfg = cfg.gallery || {};
     const folder = gCfg.folder || "./assets/gallery/";
     const resolveSrc = s => (/^(https?:|data:|\.{1,2}\/|\/)/i.test(s) ? s : folder + s);
-    const items = Array.isArray(gCfg.items) && gCfg.items.length > 0 ? gCfg.items.slice(0, 3) : [];
-    if (!items.length) return;
+    const allItems = Array.isArray(gCfg.items) && gCfg.items.length > 0 ? gCfg.items : [];
+    if (!allItems.length) return;
 
-    strip.innerHTML = items.map(it => `
-      <a href="./gallery.html" class="home-gallery-tile" aria-label="View ${escapeHtml(it.title || "Gallery Work")}">
+    const cats = Array.isArray(gCfg.categories) ? gCfg.categories : [];
+    const slugByCat = new Map(cats.map(c => [String(c.name || "").toLowerCase(), c.id]));
+
+    // Showcase variety on Home (prefer Doors, Kitchens, Sofa Sets if available)
+    const preferredOrder = ["Sofa Sets", "Doors", "Kitchens", "Beds", "Sectional Sofas"];
+    const picked = [];
+    const usedCats = new Set();
+
+    preferredOrder.forEach(catName => {
+      if (picked.length >= 3) return;
+      const found = allItems.find(it => String(it.category || "").toLowerCase() === catName.toLowerCase());
+      if (found) {
+        picked.push(found);
+        usedCats.add(catName.toLowerCase());
+      }
+    });
+
+    for (const it of allItems) {
+      if (picked.length >= 3) break;
+      const key = String(it.category || "").toLowerCase();
+      if (!usedCats.has(key)) {
+        picked.push(it);
+        usedCats.add(key);
+      }
+    }
+
+    strip.innerHTML = picked.map(it => {
+      const catKey = String(it.category || "").toLowerCase();
+      const catHash = slugByCat.get(catKey) || "";
+      const href = catHash ? `./gallery.html#${encodeURIComponent(catHash)}` : "./gallery.html";
+      return `
+      <a href="${href}" class="home-gallery-tile" aria-label="View ${escapeHtml(it.title || "Gallery Work")}">
         <img src="${escapeHtml(resolveSrc(it.src))}" alt="${escapeHtml(it.title || "Maison Rafy Work")}" loading="lazy" decoding="async"${it.pos ? ` style="object-position:${escapeHtml(it.pos)};"` : ""}>
         <div class="gallery-item-overlay">
           <div class="gallery-item-top">
@@ -953,11 +997,12 @@
           </div>
         </div>
       </a>
-    `).join("");
+    `;
+    }).join("");
 
     const countEl = document.getElementById("homeGalleryCount");
     if (countEl) {
-      const total = gCfg.items.length;
+      const total = allItems.length;
       countEl.textContent = `${total} ${total === 1 ? "Work" : "Works"}`;
     }
   }
