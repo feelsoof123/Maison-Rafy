@@ -171,13 +171,17 @@
   function initTheme() {
     const btn = document.getElementById("themeToggle");
     const label = document.getElementById("themeToggleLabel");
-    const saved = localStorage.getItem("maison_rafy_theme");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    let saved = null;
+    try { saved = localStorage.getItem("maison_rafy_theme"); } catch (_) {}
     const initial = saved === "light" || saved === "dark" ? saved : (cfg.defaultTheme || "dark");
 
     const apply = theme => {
-      html.setAttribute("data-theme", theme);
-      localStorage.setItem("maison_rafy_theme", theme);
-      if (label) label.textContent = theme === "dark" ? "Ivory Mode" : "Obsidian Mode";
+      const next = theme === "light" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      try { localStorage.setItem("maison_rafy_theme", next); } catch (_) {}
+      if (label) label.textContent = next === "dark" ? "Ivory Mode" : "Obsidian Mode";
+      if (themeMeta) themeMeta.setAttribute("content", next === "light" ? "#FAF8F4" : "#0B0A09");
     };
 
     apply(initial);
@@ -236,16 +240,31 @@
     const menu = document.getElementById("mobileMenu");
     if (!menu || !openBtn) return;
 
-    const close = () => {
+    openBtn.setAttribute("aria-expanded", "false");
+    openBtn.setAttribute("aria-controls", "mobileMenu");
+    menu.setAttribute("aria-hidden", "true");
+
+    const close = (restoreFocus = false) => {
       menu.classList.remove("is-open");
+      menu.setAttribute("aria-hidden", "true");
+      openBtn.setAttribute("aria-expanded", "false");
       body.classList.remove("modal-open");
+      if (restoreFocus) openBtn.focus();
     };
     openBtn.addEventListener("click", () => {
       menu.classList.add("is-open");
+      menu.setAttribute("aria-hidden", "false");
+      openBtn.setAttribute("aria-expanded", "true");
       body.classList.add("modal-open");
+      closeBtn?.focus();
     });
-    if (closeBtn) closeBtn.addEventListener("click", close);
-    menu.querySelectorAll("a").forEach(a => a.addEventListener("click", close));
+    if (closeBtn) closeBtn.addEventListener("click", () => close(true));
+    menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => close(false)));
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape" && menu.classList.contains("is-open")) {
+        close(true);
+      }
+    });
   }
 
   // 5. Portfolio Filter & Case Study Lightbox
@@ -256,7 +275,13 @@
     filterBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         const filter = btn.dataset.filter || "all";
-        filterBtns.forEach(b => b.classList.toggle("is-active", b === btn));
+        filterBtns.forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          if (b.getAttribute("role") === "tab") {
+            b.setAttribute("aria-selected", String(active));
+          }
+        });
         cards.forEach(card => {
           const match = filter === "all" || card.dataset.category === filter;
           card.classList.toggle("is-hidden", !match);
@@ -267,6 +292,7 @@
     const lb = document.getElementById("lightbox");
     if (!lb) return;
     let activeIdx = 0;
+    let lastFocused = null;
 
     const render = idx => {
       activeIdx = (idx + PROJECTS.length) % PROJECTS.length;
@@ -285,18 +311,32 @@
     };
 
     const open = id => {
+      lastFocused = document.activeElement;
       const idx = PROJECTS.findIndex(p => p.id === id);
       render(idx >= 0 ? idx : 0);
       lb.classList.add("is-open");
       body.classList.add("modal-open");
+      document.getElementById("lbClose")?.focus();
     };
     const close = () => {
       lb.classList.remove("is-open");
       body.classList.remove("modal-open");
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+        lastFocused = null;
+      }
     };
 
     cards.forEach(card => {
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "button");
       card.addEventListener("click", () => open(card.dataset.project));
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(card.dataset.project);
+        }
+      });
     });
     document.getElementById("lbClose")?.addEventListener("click", close);
     document.getElementById("lbPrev")?.addEventListener("click", () => render(activeIdx - 1));
@@ -336,19 +376,31 @@
   // 7. Services Accordion
   function initServices() {
     const items = document.querySelectorAll(".service-item");
-    items.forEach(item => {
+    items.forEach((item, idx) => {
       const trigger = item.querySelector(".service-trigger");
       const panel = item.querySelector(".service-panel");
       if (!trigger || !panel) return;
+      const panelId = panel.id || `servicePanel${idx + 1}`;
+      panel.id = panelId;
+      trigger.setAttribute("aria-controls", panelId);
+      trigger.setAttribute("aria-expanded", "false");
+      panel.setAttribute("aria-hidden", "true");
       trigger.addEventListener("click", () => {
         const isOpen = item.classList.contains("is-open");
         items.forEach(other => {
           other.classList.remove("is-open");
+          const t = other.querySelector(".service-trigger");
           const p = other.querySelector(".service-panel");
-          if (p) p.style.maxHeight = "0px";
+          if (t) t.setAttribute("aria-expanded", "false");
+          if (p) {
+            p.style.maxHeight = "0px";
+            p.setAttribute("aria-hidden", "true");
+          }
         });
         if (!isOpen) {
           item.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+          panel.setAttribute("aria-hidden", "false");
           panel.style.maxHeight = `${panel.scrollHeight}px`;
         }
       });
@@ -357,8 +409,13 @@
     const first = items[0];
     if (first) {
       first.classList.add("is-open");
+      const t = first.querySelector(".service-trigger");
       const p = first.querySelector(".service-panel");
-      if (p) p.style.maxHeight = `${p.scrollHeight}px`;
+      if (t) t.setAttribute("aria-expanded", "true");
+      if (p) {
+        p.setAttribute("aria-hidden", "false");
+        p.style.maxHeight = `${p.scrollHeight}px`;
+      }
     }
   }
 
@@ -701,6 +758,7 @@
     // Fullscreen gallery viewer
     const glb = document.getElementById("galleryLightbox");
     let glbIdx = 0;
+    let lastGalleryTrigger = null;
 
     const renderViewer = idx => {
       if (!glb || !filtered.length) return;
@@ -716,15 +774,21 @@
 
     const openViewer = idx => {
       if (!glb) return;
+      lastGalleryTrigger = document.activeElement;
       renderViewer(idx);
       glb.classList.add("is-open");
       body.classList.add("modal-open");
+      document.getElementById("glbClose")?.focus();
     };
 
     const closeViewer = () => {
       if (!glb) return;
       glb.classList.remove("is-open");
       body.classList.remove("modal-open");
+      if (lastGalleryTrigger && typeof lastGalleryTrigger.focus === "function") {
+        lastGalleryTrigger.focus();
+        lastGalleryTrigger = null;
+      }
     };
 
     const renderCategoryCards = () => {
