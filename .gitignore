@@ -1,0 +1,26 @@
+# Uncompressed local backup sources (keep locally, do not deploy)
+assets/originals/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Local tooling (if added later)
+node_modules/
+npm-debug.log*
+.env
+.env.*

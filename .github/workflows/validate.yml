@@ -1,0 +1,103 @@
+name: Site Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate HTML, Assets & Config
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/site-config.js
+          node --check assets/js/app.js
+          echo "JS syntax OK"
+
+      - name: Validate site.webmanifest and sitemap.xml
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifest = JSON.parse(fs.readFileSync("site.webmanifest", "utf8"));
+            if (!manifest.name || !manifest.icons || !manifest.icons.length) {
+              throw new Error("site.webmanifest missing required fields");
+            }
+            for (const icon of manifest.icons) {
+              const p = icon.src.replace(/^\.\//, "");
+              if (!fs.existsSync(p)) throw new Error("Missing manifest icon: " + p);
+            }
+            console.log("site.webmanifest OK");
+          '
+          python3 -c 'import xml.etree.ElementTree as ET; u = ET.parse("sitemap.xml").getroot().findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url"); assert len(u) >= 6, f"Expected >=6 sitemap URLs, got {len(u)}"; print(f"sitemap.xml OK ({len(u)} URLs)")'
+
+      - name: Verify gallery items and local HTML links (case-sensitive)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            function existsCaseSensitive(relPath) {
+              const parts = relPath.split("/").filter(Boolean);
+              let cur = process.cwd();
+              for (const part of parts) {
+                if (!fs.existsSync(cur)) return false;
+                const entries = fs.readdirSync(cur);
+                if (!entries.includes(part)) return false;
+                cur = path.join(cur, part);
+              }
+              return true;
+            }
+
+            // 1. Validate gallery items from site-config.js
+            const cfgSrc = fs.readFileSync("assets/js/site-config.js", "utf8");
+            const galleryMatches = [...cfgSrc.matchAll(/src:\s*"([^"]+)"/g)].map(m => m[1]);
+            const seen = new Set();
+            const errors = [];
+            for (const item of galleryMatches) {
+              if (seen.has(item)) errors.push("Duplicate gallery item: " + item);
+              seen.add(item);
+              const target = path.posix.join("assets/gallery", item);
+              if (!existsCaseSensitive(target)) errors.push("Missing/case-mismatch gallery file: " + target);
+            }
+
+            // 2. Validate local href/src references in HTML files
+            const htmlFiles = fs.readdirSync(".").filter(f => f.endsWith(".html"));
+            for (const file of htmlFiles) {
+              const html = fs.readFileSync(file, "utf8");
+              for (const m of html.matchAll(/(?:href|src)="(\.\/[^"?#]+)"/g)) {
+                const ref = m[1].replace(/^\.\//, "");
+                if (!existsCaseSensitive(ref)) errors.push(`${file}: missing/case-mismatch ref -> ${m[1]}`);
+              }
+            }
+
+            // 3. Ensure local backup directory is not committed
+            if (fs.existsSync("assets/originals")) {
+              const files = fs.readdirSync("assets/originals");
+              if (files.length > 0) {
+                console.warn("::warning::assets/originals/ contains local backup files that should not be tracked.");
+              }
+            }
+
+            if (errors.length) {
+              console.error("Validation errors found:");
+              for (const err of errors) console.error(" - " + err);
+              process.exit(1);
+            }
+            console.log(`Validated ${galleryMatches.length} gallery items and ${htmlFiles.length} HTML pages successfully.`);
+          '

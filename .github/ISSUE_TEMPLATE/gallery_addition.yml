@@ -1,0 +1,45 @@
+name: Add Gallery Photos
+description: Request adding new project photography to a gallery collection.
+title: "[Gallery] "
+labels: ["enhancement", "gallery"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Target category
+      options:
+        - Sofa Sets (sofa-sets)
+        - Sectional Sofas (sectional-sofas)
+        - Beds (beds)
+        - Doors (doors)
+        - Windows (windows)
+        - Kitchens (kitchens)
+        - Wardrobes (wardrobes)
+        - Wall Paneling (wall-paneling)
+        - Vanities (vanities)
+        - Dining & Tables (dining-tables)
+        - Offices & Libraries (offices)
+        - Staircases & Ceilings (staircases-ceilings)
+        - New category
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Photo details
+      description: Share preferred title(s), short caption(s), and any framing notes.
+      placeholder: |
+        - File: doors/11.webp
+        - Title: Arched Teak Entrance Door
+        - Caption: Solid teak double door with brass inlay
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Preparation checklist
+      options:
+        - label: Images are optimized (WebP/JPG, ~50–300 KB, lowercase filenames).
+        - label: Corresponding `assets/js/site-config.js` entries are prepared or requested.

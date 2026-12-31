@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a broken link, missing image, layout glitch, or JavaScript issue.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Briefly describe the issue you noticed.
+      placeholder: Example — On gallery.html#doors, image 4 does not load on mobile.
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: Affected page / URL
+      placeholder: https://feelsoof123.github.io/Maison-Rafy/gallery.html#doors
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme mode
+      options:
+        - Obsidian Dark
+        - Alabaster Ivory
+        - Both themes
+    validations:
+      required: true
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device / viewport
+      options:
+        - Mobile
+        - Tablet
+        - Desktop
+        - All devices
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
