@@ -10,6 +10,7 @@ A luxury, zero-dependency, multi-page website crafted directly from the official
 [![Gallery Archive](https://img.shields.io/badge/Gallery-121%20Works%20%7C%2012%20Categories-171512?style=for-the-badge)](#gallery-collections-121-photos)
 [![Zero Dependencies](https://img.shields.io/badge/Stack-HTML%20%E2%80%A2%20CSS%20%E2%80%A2%20Vanilla%20JS-c8a45d?style=for-the-badge)](#project-structure)
 [![Dual Atmosphere](https://img.shields.io/badge/Theme-Obsidian%20%2F%20Ivory-171512?style=for-the-badge)](#signature-highlights)
+[![Site Validation](https://github.com/feelsoof123/Maison-Rafy/actions/workflows/validate.yml/badge.svg)](https://github.com/feelsoof123/Maison-Rafy/actions/workflows/validate.yml)
 
 <br>
 
@@ -95,11 +96,25 @@ Maison-Rafy/
 ├── contact.html                # Consultation brief builder & contact details
 ├── 404.html                    # Luxury arched error page (Dark / Ivory synced)
 ├── favicon.svg                 # Vector brand favicon
+├── site.webmanifest            # Web app manifest (icons, theme & install metadata)
 ├── og-image.jpg                # Social preview banner (1200×630)
 ├── og-image.png                # High-res social banner master
 ├── robots.txt                  # Search crawler rules
-├── sitemap.xml                 # XML sitemap for search indexing
+├── sitemap.xml                 # XML sitemap with lastmod dates
+├── humans.txt                  # Studio & engineering credits
+├── .nojekyll                   # Disables Jekyll processing on GitHub Pages
+├── .gitignore                  # Excludes OS files & local assets/originals/ backups
+├── .gitattributes              # Consistent LF line endings & binary asset rules
+├── .editorconfig               # Standard formatting rules (UTF-8, 2 spaces, LF)
+├── LICENSE                     # Copyright & All Rights Reserved notice
+├── SECURITY.md                 # Private security reporting policy
+├── CONTRIBUTING.md             # Contributor & photo-addition guide
+├── CHANGELOG.md                # Release history
 ├── README.md                   # Project documentation
+├── .github/
+│   ├── workflows/validate.yml  # CI checks (JS, gallery paths, links, JSON, XML)
+│   ├── ISSUE_TEMPLATE/         # Structured bug report & gallery addition forms
+│   └── pull_request_template.md# PR review checklist
 └── assets/
     ├── css/
     │   └── styles.css          # Complete dual-theme editorial stylesheet
@@ -165,6 +180,16 @@ Maison-Rafy/
 - **Gallery photos not showing?** Verify that every image exists inside `assets/gallery/<folder>/` **and** its exact path matches `gallery.items` inside `assets/js/site-config.js`.
 - **Developer card looks open/old?** Make sure both updated `assets/js/app.js` and `assets/css/styles.css` were uploaded.
 - **404 page doesn't match?** GitHub Pages automatically serves root `404.html` on missing routes once deployed.
+
+---
+
+## Automated Quality & Standards
+
+This repository includes GitHub-standard configuration and automated checks:
+
+- **GitHub Actions CI ([`.github/workflows/validate.yml`](./.github/workflows/validate.yml)):** Automatically validates JS syntax, case-sensitive gallery paths, local HTML references, `site.webmanifest` JSON, and `sitemap.xml` XML on every push and pull request.
+- **SEO & Accessibility:** Structured data (`JSON-LD`), `og:locale`, `site.webmanifest`, synchronous theme initialization (no dark-to-ivory flash), skip-to-content link, keyboard `:focus-visible` outlines, ARIA states, and `@media print` styling.
+- **Community & Governance:** See [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`SECURITY.md`](./SECURITY.md), [`CHANGELOG.md`](./CHANGELOG.md), and [`LICENSE`](./LICENSE).
 
 ---
 
